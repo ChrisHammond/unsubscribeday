@@ -1,0 +1,44 @@
+---
+import '../styles/site.css';
+const { title, description, image = '/social/landscape.png', schema } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const brand = 'National Unsubscribe Day';
+const fullTitle = title.includes(brand) ? title : title + ' | ' + brand;
+const social = new URL(image, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0b0d10" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<link rel="icon" href="/logo.svg" type="image/svg+xml" />
+<link rel="alternate" type="application/rss+xml" title={brand} href="/rss.xml" />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={social} />
+<meta property="og:image:alt" content="National Unsubscribe Day. Reclaim your inbox." />
+<meta property="og:type" content={schema?.['@graph']?.some((item: {'@type': string}) => item['@type'] === 'Article') ? 'article' : 'website'} />
+<meta name="twitter:card" content="summary_large_image" />
+{schema && <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />}
+{import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN === 'unsubscribeday.com' && <script is:inline defer data-domain="unsubscribeday.com" src="https://plausible.io/js/script.js"></script>}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="wrap mast-inner">
+<a class="brand" href="/"><img src="/logo.svg" width="35" height="35" alt="" /> <span>National<br />Unsubscribe Day</span></a>
+<nav aria-label="Main navigation"><a href="/guides/">Guides</a><a href="/tools/">Tools</a><a href="/about/">About</a></nav>
+</div></header>
+<main id="main" data-pagefind-body><slot /></main>
+<footer><div class="wrap footer-inner">
+<div><a class="brand" href="/"><img src="/logo.svg" width="35" height="35" alt="" />{brand}</a><p class="footer-line">We don't have a newsletter.<br />You're welcome.</p></div>
+<nav aria-label="Footer navigation"><a href="/gmail/">Gmail</a><a href="/outlook/">Outlook</a><a href="/apple-mail/">Apple Mail</a><a href="/about/">About</a><a href="/faq/">FAQ</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="/#share">Share</a></nav>
+<small>© <span id="copyright">{new Date().getFullYear()}</span> {brand}</small>
+</div></footer>
+<script>const year = document.querySelector('#copyright'); if (year) year.textContent = String(new Date().getFullYear());</script>
+</body>
+</html>

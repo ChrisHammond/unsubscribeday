@@ -1,0 +1,96 @@
+<div class="split" data-challenge>
+<div class="card stack"><h3>Unsubscribe challenge</h3>
+<output class="big-number" data-count aria-label="Personal unsubscribe count" aria-live="polite">0</output>
+<div class="actions"><button class="btn primary" type="button" data-add aria-label="Add one unsubscribe">+1</button><button class="btn" type="button" data-sub aria-label="Subtract one unsubscribe">−1</button><button class="btn" type="button" data-reset>Reset count</button></div>
+<label class="field">Your pledge <select data-goal><option value="10">10 lists</option><option value="25">25 lists</option><option value="50">50 lists</option><option value="100">100 lists</option><option value="custom">Custom target</option></select></label>
+<label class="field" data-custom hidden>Custom target <input type="number" data-target min="1" max="999999" step="1" value="250" /></label>
+<progress data-progress value="0" max="10" aria-label="Progress toward your pledge"></progress>
+<p data-next class="muted">Next milestone: 5</p>
+<div class="actions"><button class="btn" type="button" data-share-count>Share progress</button><button class="btn" type="button" data-download>Download achievement</button></div>
+<p class="status" role="status" data-count-status></p>
+</div>
+<div class="card"><h3>The five-minute inbox cleanup</h3>
+{['Identify unwanted marketing emails.', 'Unsubscribe from legitimate mailing lists.', 'Block persistent unwanted senders.', 'Report suspicious emails as spam or phishing.', 'Set up filters for recurring unwanted messages.', 'Review marketing preferences on shopping websites.'].map((label, i) => <label class="check"><input type="checkbox" data-check={i} />{label}</label>)}
+<p class="muted">Your progress stays in this browser.</p>
+</div></div>
+<noscript><p>Enable JavaScript to save your checklist and count.</p></noscript>
+<script>
+import { readLocal, writeLocal, shareText } from '../lib/browser';
+const milestones = [5, 10, 25, 50, 100, 250, 500];
+for (const panel of document.querySelectorAll<HTMLElement>('[data-challenge]')) {
+  const count = panel.querySelector<HTMLOutputElement>('[data-count]')!;
+  const status = panel.querySelector<HTMLElement>('[data-count-status]')!;
+  const goal = panel.querySelector<HTMLSelectElement>('[data-goal]')!;
+  const target = panel.querySelector<HTMLInputElement>('[data-target]')!;
+  const progress = panel.querySelector<HTMLProgressElement>('[data-progress]')!;
+  const minus = panel.querySelector<HTMLButtonElement>('[data-sub]')!;
+  const share = panel.querySelector<HTMLButtonElement>('[data-share-count]')!;
+  const download = panel.querySelector<HTMLButtonElement>('[data-download]')!;
+  let total = Math.min(999999, Math.max(0, parseInt(readLocal('count'), 10) || 0));
+  target.value = readLocal('target') || '250';
+  goal.value = ['25','50','100','custom'].includes(readLocal('goal')) ? readLocal('goal') : '10';
+  function render() {
+    const custom = goal.value === 'custom';
+    panel.querySelector<HTMLElement>('[data-custom]')!.hidden = !custom;
+    const limit = custom ? Math.max(1, Math.min(999999, target.valueAsNumber || 1)) : Number(goal.value);
+    count.value = String(total);
+    progress.max = limit;
+    progress.value = total;
+    progress.setAttribute('aria-valuetext', total + ' of ' + limit + ' lists');
+    minus.disabled = share.disabled = download.disabled = !total;
+    const next = milestones.find((milestone) => milestone > total);
+    panel.querySelector('[data-next]')!.textContent =
+      (total >= limit ? 'Pledge complete. ' : '') + (next ? 'Next milestone: ' + next : 'All milestones reached.');
+  }
+  function change(value: number, celebrate = false) {
+    total = Math.max(0, Math.min(999999, value));
+    writeLocal('count', String(total));
+    status.textContent = '';
+    if (celebrate && milestones.includes(total)) {
+      count.classList.remove('celebrate');
+      void count.offsetWidth;
+      count.classList.add('celebrate');
+      status.textContent = 'Milestone reached! ' + total + ' mailing lists unsubscribed.';
+    }
+    render();
+  }
+  panel.querySelector('[data-add]')!.addEventListener('click', () => change(total + 1, true));
+  minus.addEventListener('click', () => change(total - 1));
+  panel.querySelector('[data-reset]')!.addEventListener('click', () => {
+    if (total && confirm('Reset your unsubscribe count to zero?')) change(0);
+  });
+  goal.addEventListener('change', () => { writeLocal('goal', goal.value); render(); });
+  target.addEventListener('change', () => {
+    target.value = String(Math.round(Math.max(1, Math.min(999999, target.valueAsNumber || 1))));
+    writeLocal('target', target.value);
+    render();
+  });
+  share.addEventListener('click', () => shareText('I unsubscribed from ' + total + ' mailing ' + (total === 1 ? 'list' : 'lists') + ' for National Unsubscribe Day. #UnsubscribeDay', status));
+  download.addEventListener('click', () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1080;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) { status.textContent = 'The graphic could not be generated in this browser.'; return; }
+    ctx.fillStyle = '#0b0d10'; ctx.fillRect(0, 0, 1080, 1080);
+    ctx.strokeStyle = '#c6ff00'; ctx.lineWidth = 6; ctx.strokeRect(42, 42, 996, 996);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#f5f5f0'; ctx.font = 'bold 48px system-ui';
+    ctx.fillText('NATIONAL UNSUBSCRIBE DAY', 540, 222, 850);
+    ctx.fillStyle = '#c6ff00'; ctx.font = '900 240px system-ui';
+    ctx.fillText(String(total), 540, 592, 850);
+    ctx.fillStyle = '#f5f5f0'; ctx.font = 'bold 56px system-ui';
+    ctx.fillText(total === 1 ? 'MAILING LIST LEFT' : 'MAILING LISTS LEFT', 540, 698);
+    ctx.font = '36px monospace'; ctx.fillText('UnsubscribeDay.com', 540, 905);
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = 'unsubscribe-day-' + total + '.png';
+    link.click();
+    status.textContent = 'Achievement graphic generated.';
+  });
+  for (const item of panel.querySelectorAll<HTMLInputElement>('[data-check]')) {
+    const key = 'check-' + item.dataset.check;
+    item.checked = readLocal(key) === '1';
+    item.addEventListener('change', () => writeLocal(key, item.checked ? '1' : '0'));
+  }
+  render();
+}
+</script>

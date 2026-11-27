@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+const analytics = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN === 'unsubscribeday.com';
+---
+<Base title="Privacy policy" description="Learn how the site handles browser storage, search queries, and optional analytics.">
+<article class="wrap article section"><h1>Privacy policy</h1>
+<p>The site provides instructions you can follow in your own mailbox. The site never asks for mailbox access, email credentials, or sender addresses to upload.</p>
+<h2>Browser storage</h2><p>Your unsubscribe count, pledge, and checklist are stored locally on this browser. Search helper inputs are processed in the current page and are not saved or transmitted by the tool. You can remove saved progress using your browser’s site data controls.</p>
+<h2>Hosting and analytics</h2><p>Your browser sends ordinary connection information to the hosting service when requesting pages and downloads.</p>
+{analytics ? <p>This build uses <a href="https://plausible.io/privacy">Plausible Analytics</a> to measure aggregate site traffic.</p> : <p>This build does not load an analytics script.</p>}
+<h2>Sharing and external links</h2><p>When you open an external link or use a social share button, the destination’s privacy policy applies. Your count appears in a share message or achievement graphic only when you choose to generate or share it.</p>
+<p><a href="/contact/">Contact the project about privacy</a>.</p></article></Base>

@@ -1,0 +1,22 @@
+{
+  "name": "unsubscribeday",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "astro": "latest",
+    "@tailwindcss/vite": "latest",
+    "tailwindcss": "latest",
+    "@astrojs/sitemap": "latest",
+    "@astrojs/rss": "latest",
+    "pagefind": "latest"
+  }
+}

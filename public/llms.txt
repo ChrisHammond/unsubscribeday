@@ -1,0 +1,8 @@
+# National Unsubscribe Day
+> An unofficial Black Friday observance and year-round guide to safer email cleanup.
+
+- [Unsubscribe](https://unsubscribeday.com/unsubscribe/)
+- [Block email](https://unsubscribeday.com/block-emails/)
+- [Report spam](https://unsubscribeday.com/report-spam/)
+- [Provider guides and articles](https://unsubscribeday.com/guides/)
+- [Email cleanup tools](https://unsubscribeday.com/tools/)

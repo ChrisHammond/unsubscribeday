@@ -1,0 +1,31 @@
+---
+const url = 'https://unsubscribeday.com/';
+const message = "Forget Black Friday deals. I'm celebrating National Unsubscribe Day and taking back my inbox. #UnsubscribeDay #NationalUnsubscribeDay #UnsubscribeFriday #ReclaimYourInbox";
+const u = encodeURIComponent(url);
+const t = encodeURIComponent(message);
+---
+<section class="section" id="share"><div class="wrap split"><div class="stack">
+<h2>Share Unsubscribe Day</h2>
+<p class="lead">The best Black Friday deal is getting your inbox back.</p>
+<div class="social">
+<a class="btn" href={'https://www.facebook.com/sharer/sharer.php?u=' + u}>Facebook</a>
+<a class="btn" href={'https://x.com/intent/post?text=' + t + '&url=' + u}>X</a>
+<a class="btn" href={'https://www.linkedin.com/sharing/share-offsite/?url=' + u}>LinkedIn</a>
+<a class="btn" href={'https://bsky.app/intent/compose?text=' + encodeURIComponent(message + ' ' + url)}>Bluesky</a>
+<button class="btn" id="native-share" data-message={message} hidden>Share</button>
+<button class="btn" id="copy-link" hidden>Copy link</button>
+</div>
+<p class="status" id="share-status" role="status"></p>
+<div class="actions">
+{['square', 'landscape', 'vertical'].map((shape) => <a class="text-link" href={'/social/' + shape + '.png'} download>Download {shape}</a>)}
+</div></div><img class="share-preview" width="1200" height="630" loading="lazy" src="/social/landscape.png" alt="National Unsubscribe Day artwork reading Reclaim your inbox" /></div></section>
+<script>
+import { copyText, shareText } from '../lib/browser';
+const status = document.querySelector<HTMLElement>('#share-status')!;
+const copy = document.querySelector<HTMLButtonElement>('#copy-link')!;
+const share = document.querySelector<HTMLButtonElement>('#native-share')!;
+copy.hidden = false;
+share.hidden = !('share' in navigator);
+copy.addEventListener('click', () => copyText('https://unsubscribeday.com/', status));
+share.addEventListener('click', () => shareText(share.dataset.message!, status));
+</script>

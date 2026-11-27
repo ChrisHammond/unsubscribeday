@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Inbox from '../components/Inbox.astro';
+import Challenge from '../components/Challenge.astro';
+import Share from '../components/Share.astro';
+import { providers, actions } from '../lib/catalog';
+import { dateLabel, nextObservance } from '../lib/dates.mjs';
+const title = 'National Unsubscribe Day | Reclaim Your Inbox This Black Friday';
+const description = 'Celebrate National Unsubscribe Day every Black Friday. Learn how to unsubscribe from unwanted emails, block senders, stop spam, and reclaim your inbox.';
+const date = nextObservance().date;
+---
+<Base {title} {description} schema={{'@context':'https://schema.org','@type':'WebSite', name:'National Unsubscribe Day',url:Astro.site?.href,description}}>
+<section class="hero"><div class="wrap hero-grid">
+<div><p class="eyebrow">National Unsubscribe Day · Black Friday</p>
+<h1>RECLAIM <em>YOUR INBOX.</em></h1>
+<p class="lead">Every Black Friday, retailers flood our inboxes with deals, discounts, and desperate attempts to get our attention. Fight back. Unsubscribe from the emails you don't want and take back your inbox.</p>
+<div class="actions"><a class="btn primary" href="/unsubscribe/">START UNSUBSCRIBING</a><a class="btn" href="/block-emails/">HOW TO BLOCK EMAILS</a></div>
+<div class="countdown" id="countdown"><p data-date>National Unsubscribe Day · {dateLabel(date)}</p><strong data-clock></strong></div></div>
+<Inbox />
+</div></section>
+<section class="section"><div class="wrap"><p class="eyebrow">Email provider guides</p><h2>Choose your email provider</h2>
+<div class="cards">{providers.map(([slug,name,mark,color]) => <a class="provider card" href={'/' + slug + '/'} style={'--provider:' + color}><b aria-hidden="true">{mark}</b>{name}<span aria-hidden="true">↗</span></a>)}</div>
+</div></section>
+<section class="section light"><div class="wrap"><h2>Unsubscribe, block, or report?</h2>
+<div class="cards">{actions.map(({path,title,desc}) => <a class="card" href={'/' + path + '/'}><h3>{title} ↗</h3><p>{desc}</p></a>)}</div>
+<p class="callout"><strong>Avoid unsubscribe links in suspicious emails.</strong> Use your mail app’s spam or phishing report instead.</p>
+</div></section>
+<section class="section" id="challenge"><div class="wrap"><p class="eyebrow">Less spam. Less noise. More life.</p><h2>Make your inbox yours again.</h2><Challenge /></div></section>
+<Share />
+</Base>
+<script>
+import { nextObservance, dateLabel } from '../lib/dates.mjs';
+const marker = document.querySelector('#countdown [data-date]')!;
+const clock = document.querySelector('#countdown [data-clock]')!;
+function tick() {
+  const now = new Date();
+  const { date, today } = nextObservance(now);
+  marker.textContent = (today ? 'Black Friday · ' : 'Next National Unsubscribe Day · ') + dateLabel(date);
+  const seconds = Math.max(0, Math.ceil((date.getTime() - now.getTime()) / 1000));
+  const days = Math.floor(seconds / 86400);
+  clock.textContent = today ? 'TODAY IS NATIONAL UNSUBSCRIBE DAY!' : days > 0
+    ? days + (days === 1 ? ' day to go' : ' days to go') : Math.floor(seconds / 3600) + 'h ' + Math.floor(seconds / 60) % 60 + 'm ' + seconds % 60 + 's to go';
+}
+tick();
+setInterval(tick, 1000);
+</script>

@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { blackFriday, nextObservance, dateLabel } from '../lib/dates.mjs';
+const firstYear = nextObservance().date.getFullYear();
+const dates = Array.from({ length: 6 }, (_, i) => blackFriday(firstYear + i));
+---
+<Base title="About National Unsubscribe Day" description="Why National Unsubscribe Day takes place on Black Friday and how to join the inbox cleanup.">
+<article class="wrap article section"><h1>About National Unsubscribe Day</h1>
+<p class="lead">National Unsubscribe Day is an unofficial inbox cleanup observance on Black Friday, the Friday after the fourth Thursday in November.</p>
+<p>Black Friday makes the problem easy to see. Deals and reminders compete for space with receipts, account alerts and messages you meant to read. Use the day to review the subscriptions you actually want and turn off the ones you skip.</p>
+<p>Give yourself five minutes. Leave a legitimate mailing list, block a persistent sender, or report suspicious junk. Keep receipts and security alerts enabled. A short cleanup any time of year counts.</p>
+<p><a href="/#challenge">Take the five-minute challenge</a> or <a href="/guides/">find your email provider</a>.</p>
+<h2>Upcoming dates</h2>
+<table><thead><tr><th scope="col">Year</th><th scope="col">Black Friday</th></tr></thead><tbody id="upcoming">{dates.map((date) => <tr><th scope="row">{date.getFullYear()}</th><td>{dateLabel(date)}</td></tr>)}</tbody></table>
+</article></Base>
+<script>
+import { blackFriday, dateLabel, nextObservance } from '../lib/dates.mjs';
+const rows = document.querySelectorAll('#upcoming tr');
+const firstYear = nextObservance().date.getFullYear();
+rows.forEach((row, i) => {
+  const year = firstYear + i;
+  row.querySelector('th')!.textContent = String(year);
+  row.querySelector('td')!.textContent = dateLabel(blackFriday(year));
+});
+</script>

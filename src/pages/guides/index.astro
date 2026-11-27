@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { providers } from '../../lib/catalog';
+const entries = (await getCollection('guides')).sort((a,b) => a.data.title.localeCompare(b.data.title));
+const articles = entries.filter((entry) => !providers.some(([id]) => id === entry.id));
+---
+<Base title="Email cleanup guides" description="Find instructions for unsubscribing, blocking senders, reporting spam, and keeping your inbox clean.">
+<div class="wrap section"><h1 class="display">Email cleanup guides.</h1>
+<form id="site-search" class="card stack" role="search" hidden>
+<label class="field">Search guides <input id="search-query" type="search" /></label>
+<button class="btn" type="submit">Search</button>
+<p class="status" role="status" id="search-status"></p><ul class="search-results" id="search-results"></ul>
+</form>
+<h2 class="mt-9">Email providers</h2><div class="cards">{providers.map(([id,name,mark,color]) => <a class="provider card" href={'/' + id + '/'} style={'--provider:' + color}><b aria-hidden="true">{mark}</b>{name}<span aria-hidden="true">↗</span></a>)}</div>
+<h2 class="mt-9">All articles</h2><div class="cards">{articles.map((entry) => <a class="card" href={'/' + entry.id + '/'}><h3>{entry.data.title}</h3><p>{entry.data.description}</p></a>)}</div>
+</div></Base>
+<script>
+const form = document.querySelector<HTMLFormElement>('#site-search')!;
+const input = document.querySelector<HTMLInputElement>('#search-query')!;
+const status = document.querySelector<HTMLElement>('#search-status')!;
+const results = document.querySelector<HTMLUListElement>('#search-results')!;
+if (import.meta.env.PROD) form.hidden = false;
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const query = input.value.trim();
+  results.replaceChildren();
+  if (!query) { status.textContent = 'Enter a search term.'; return; }
+  status.textContent = 'Searching…';
+  try {
+    const path = '/pagefind/pagefind.js';
+    const pagefind = await import(/* @vite-ignore */ path);
+    const { results: matches } = await pagefind.search(query);
+    const pages = await Promise.all(matches.slice(0, 15).map((match: {data: () => Promise<{url: string; meta: {title: string}}>}) => match.data()));
+    if (input.value.trim() !== query) return;
+    for (const page of pages) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = page.url;
+      link.textContent = page.meta.title;
+      item.append(link);
+      results.append(item);
+    }
+    status.textContent = matches.length ? matches.length + ' results. Showing up to 15.' : 'No results found.';
+  } catch { status.textContent = 'Search is unavailable. Browse the guide list below.'; }
+});
+</script>

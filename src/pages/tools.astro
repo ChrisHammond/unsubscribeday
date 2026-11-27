@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import Challenge from '../components/Challenge.astro';
+import { providers } from '../lib/catalog';
+---
+<Base title="Email cleanup tools" description="Generate inbox searches, decide how to handle suspicious mail, and track your unsubscribe pledge in your browser.">
+<div class="wrap section"><h1 class="display">Inbox cleanup tools.</h1><p class="lead">Find unwanted mail, choose a safe action, and keep track of the lists you leave.</p>
+<div class="split">
+<section class="card stack"><h2>Email search generator</h2>
+<label class="field">Email provider <select id="query-provider">{providers.map(([id,name]) => <option value={id}>{name}</option>)}</select></label>
+<label class="field" id="sender-field">Sender address, optional <input type="email" id="sender" placeholder="offers@example.com" autocomplete="off" spellcheck="false" /></label>
+<p class="muted">The address stays in this page. Copy a search into your mail app and review the results before deleting anything.</p>
+<ul class="query-list" id="queries"></ul><p class="muted" id="query-help"></p>
+<p class="status" role="status" id="query-status"></p>
+</section>
+<section class="card stack"><h2>Unsubscribe or report?</h2>
+<form id="decision" class="stack">
+<label class="check"><input type="checkbox" name="phishing" /> It asks for a password, security code, or unexpected payment, or impersonates someone.</label>
+<label class="check"><input type="checkbox" name="known" /> I recognize the sender and expected messages from them.</label>
+<label class="check"><input type="checkbox" name="repeated" /> This address keeps contacting me after I opted out or asked it to stop.</label>
+<label class="check"><input type="checkbox" name="preference" /> I want to keep receipts or alerts from this sender.</label>
+<button class="btn primary" type="submit">Show the safest action</button></form>
+<div class="callout" role="status" id="decision-result" hidden><a class="text-link" id="decision-link"></a><p id="decision-detail"></p></div>
+</section></div></div>
+<section class="section" id="pledge"><div class="wrap"><h2>Take the Unsubscribe Day pledge</h2><Challenge /></div></section>
+<noscript><div class="wrap"><p>Enable JavaScript for the interactive tools. <a class="text-link" href="/guides/">Read the cleanup guides</a> any time.</p></div></noscript>
+</Base>
+<script>
+import { copyText } from '../lib/browser';
+import { createQueries, decide } from '../lib/tools.mjs';
+const provider = document.querySelector<HTMLSelectElement>('#query-provider')!;
+const sender = document.querySelector<HTMLInputElement>('#sender')!;
+const list = document.querySelector<HTMLUListElement>('#queries')!;
+const senderField = document.querySelector<HTMLElement>('#sender-field')!;
+const help = document.querySelector<HTMLElement>('#query-help')!;
+const status = document.querySelector<HTMLElement>('#query-status')!;
+function update() {
+  const supportsSender = ['gmail', 'outlook'].includes(provider.value);
+  senderField.hidden = !supportsSender;
+  list.replaceChildren();
+  status.textContent = '';
+  for (const [label, query] of createQueries(provider.value, sender.value)) {
+    const item = document.createElement('li');
+    const heading = document.createElement('strong');
+    heading.textContent = label;
+    const code = document.createElement('code');
+    code.textContent = query || 'Enter a complete sender address.';
+    item.append(heading, document.createElement('br'), code);
+    if (query) {
+      const button = document.createElement('button');
+      button.className = 'btn ml-2';
+      button.type = 'button';
+      button.textContent = 'Copy';
+      button.setAttribute('aria-label', 'Copy search for ' + label);
+      button.addEventListener('click', () => copyText(query, status));
+      item.append(button);
+    }
+    list.append(item);
+  }
+  help.textContent = provider.value === 'gmail' ? '' : provider.value === 'outlook'
+    ? 'These queries target Outlook.com. Use the mailbox’s search filters for unread messages or attachments.'
+    : 'Use the app’s search controls to narrow by sender, date, unread status, or attachments when available.';
+}
+provider.addEventListener('change', update);
+sender.addEventListener('input', update);
+update();
+
+const form = document.querySelector<HTMLFormElement>('#decision')!;
+const result = document.querySelector<HTMLElement>('#decision-result')!;
+const link = document.querySelector<HTMLAnchorElement>('#decision-link')!;
+const detail = document.querySelector<HTMLElement>('#decision-detail')!;
+const outcomes = {
+  phishing: ['Report phishing', '/report-phishing/', 'Leave links and attachments alone. Check the account by opening its known website or app directly.'],
+  spam: ['Report spam', '/report-spam/', 'Use your mail app’s report action. Avoid links in the message.'],
+  preferences: ['Change account marketing preferences', '/reduce-marketing/', 'Open the sender’s known website directly and leave receipts and security alerts enabled.'],
+  block: ['Block the sender', '/block-emails/', 'Block the exact address and check how your mail provider handles future messages.'],
+  unsubscribe: ['Unsubscribe', '/unsubscribe/', 'Use your mail app’s built-in unsubscribe action when available.'],
+};
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const choices = new FormData(form);
+  const action = decide({ phishing: choices.has('phishing'), known: choices.has('known'), repeated: choices.has('repeated'), preference: choices.has('preference') });
+  const [label, url, description] = outcomes[action];
+  link.textContent = label;
+  link.href = url;
+  detail.textContent = description;
+  result.hidden = false;
+});
+form.addEventListener('change', () => { result.hidden = true; });
+</script>
