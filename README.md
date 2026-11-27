@@ -1,6 +1,19 @@
 # National Unsubscribe Day
 
-[UnsubscribeDay.com](https://unsubscribeday.com/) is an unofficial Black Friday observance and a year-round resource for cleaning up your email. The Astro site builds to static HTML and assets. The countdown, pledge, checklist, search helper, decision tool, and achievement generator run in the browser.
+[UnsubscribeDay.com](https://unsubscribeday.com/) helps people cut down on unwanted email while keeping the messages they rely on, like receipts and security alerts. National Unsubscribe Day is an unofficial observance held on Black Friday, when promotional mail is especially visible. The idea is to spend five minutes cleaning up your inbox. The guides and tools are available year-round.
+
+## What you can do on the site
+
+- **Follow step-by-step email guides.** Find instructions for Gmail, Outlook, Apple Mail, and other providers. Learn how to leave mailing lists, block persistent senders, and report spam or phishing.
+- **Find subscriptions worth reviewing.** Generate searches to copy into Gmail or Outlook.com, or get keyword suggestions for other mail apps.
+- **Decide what to do with a message.** Use the decision tool to choose among unsubscribing, changing marketing preferences, blocking a sender, and reporting spam or phishing.
+- **Take the five-minute challenge.** Track the mailing lists you leave, work through a checklist, and create a shareable achievement graphic. The homepage countdown shows when the next observance begins.
+
+## How the site works
+
+Astro builds the site as static HTML and assets from Markdown guides and Astro pages. Pagefind indexes the built guides for site search. The tools run in the browser without mailbox access or a site account, and challenge progress is saved on the device. Cloudflare Pages hosts the site, and GitHub Actions runs the build, tests, and link checker.
+
+To suggest a guide or report instructions that have changed, [open a GitHub issue](https://github.com/ChrisHammond/unsubscribeday/issues). Include the guide URL and the email app or version you use. Remove email addresses, message content, and account details before posting publicly.
 
 ## Local development
 
