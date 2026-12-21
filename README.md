@@ -11,7 +11,7 @@
 
 ## How the site works
 
-Astro builds the site as static HTML and assets from Markdown guides and Astro pages. Pagefind indexes the built guides for site search. The tools run in the browser without mailbox access or a site account, and challenge progress is saved on the device. Cloudflare Pages hosts the site, and GitHub Actions runs the build, tests, and link checker.
+Astro builds the site as static HTML and assets from Markdown guides and Astro pages. Pagefind indexes the built guides for site search. The tools run in the browser without mailbox access or a site account, and challenge progress is saved on the device. Cloudflare Workers Static Assets hosts the site, and GitHub Actions runs the build, tests, and link checker.
 
 To suggest a guide or report instructions that have changed, [open a GitHub issue](https://github.com/ChrisHammond/unsubscribeday/issues). Include the guide URL and the email app or version you use. Remove email addresses, message content, and account details before posting publicly.
 
@@ -35,16 +35,19 @@ npm run preview
 
 The tests cover Black Friday date calculations, local midnight rollover, provider-specific search generation, and decision-tool priority. After building, use the link checker to verify generated routes, assets, and anchors. GitHub Actions runs these checks on pull requests and pushes to main.
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare Workers
 
-1. In Cloudflare, open **Workers & Pages**, create a **Pages** project, and connect [ChrisHammond/unsubscribeday](https://github.com/ChrisHammond/unsubscribeday).
-2. Choose `main` as the production branch and use the repository root. Set the build command to `npm run build` and the output directory to `dist`. The project specifies Node 24 in `.node-version`. Set `NODE_VERSION=24` in build settings if the build image requires it.
-3. Preview the resulting `pages.dev` URL. Open the guide index, check Pagefind results, and try the tools on a mobile viewport.
-4. In the Pages project's custom domains settings, add `unsubscribeday.com`. Cloudflare requires its nameservers for the apex Pages domain. The domain registration can stay with its current registrar. If using `www`, redirect it to the apex so canonical URLs and shared links agree.
+The `unsubscribeday` Worker serves `unsubscribeday.com`. Sign in to the Cloudflare account that owns it, then install Chromium for the post-deploy checks and deploy.
 
-[Cloudflare's Astro setup](https://developers.cloudflare.com/pages/framework-guides/deploy-an-astro-site/) · [Custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/)
+```sh
+npx cf auth login
+npx playwright install chromium
+npm run deploy
+```
 
-GitHub Actions verifies the project, and Cloudflare's Git integration publishes the main branch. To host elsewhere, use the same build command and publish `dist`. The site needs no server-side adapter, database, account integration, or runtime secrets.
+The deploy command builds Astro and Pagefind, uploads all of `dist`, and checks the live guide search and custom 404 page. Run `npm run check:site -- <url>` to check a preview. To host elsewhere, publish `dist` and configure the host to serve `404.html` with HTTP 404.
+
+[Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/)
 
 ## Privacy and environment
 

@@ -8,7 +8,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
+    "deploy": "npm run build && cf deploy ./dist && npm run check:site",
     "preview": "astro preview",
+    "check:site": "node scripts/check-site.mjs",
     "test": "node --test"
   },
   "dependencies": {
@@ -18,5 +20,9 @@
     "@astrojs/sitemap": "latest",
     "@astrojs/rss": "latest",
     "pagefind": "latest"
+  },
+  "devDependencies": {
+    "cf": "^1.2.0",
+    "playwright": "^1.66.1"
   }
 }

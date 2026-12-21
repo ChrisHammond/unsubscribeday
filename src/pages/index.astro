@@ -4,10 +4,9 @@ import Inbox from '../components/Inbox.astro';
 import Challenge from '../components/Challenge.astro';
 import Share from '../components/Share.astro';
 import { providers, actions } from '../lib/catalog';
-import { dateLabel, nextObservance } from '../lib/dates.mjs';
 const title = 'National Unsubscribe Day | Reclaim Your Inbox This Black Friday';
 const description = 'Celebrate National Unsubscribe Day every Black Friday. Learn how to unsubscribe from unwanted emails, block senders, stop spam, and reclaim your inbox.';
-const date = nextObservance().date;
+const featuredProviders = providers.filter(([slug]) => ['gmail', 'outlook', 'apple-mail'].includes(slug));
 ---
 <Base {title} {description} schema={{'@context':'https://schema.org','@type':'WebSite', name:'National Unsubscribe Day',url:Astro.site?.href,description}}>
 <section class="hero"><div class="wrap hero-grid">
@@ -15,10 +14,14 @@ const date = nextObservance().date;
 <h1>RECLAIM <em>YOUR INBOX.</em></h1>
 <p class="lead">Every Black Friday, retailers flood our inboxes with deals, discounts, and desperate attempts to get our attention. Fight back. Unsubscribe from the emails you don't want and take back your inbox.</p>
 <div class="actions"><a class="btn primary" href="/unsubscribe/">START UNSUBSCRIBING</a><a class="btn" href="/block-emails/">HOW TO BLOCK EMAILS</a></div>
-<div class="countdown" id="countdown"><p data-date>National Unsubscribe Day · {dateLabel(date)}</p><strong data-clock></strong></div></div>
+<nav class="actions mt-2 gap-y-0 text-sm" aria-label="Quick links to email guides">
+{featuredProviders.map(([slug, name]) => <a class="text-link inline-flex min-h-11 items-center" href={'/' + slug + '/'}>{slug === 'outlook' ? 'Outlook' : name}</a>)}
+<a class="text-link inline-flex min-h-11 items-center" href="#email-providers">See all providers</a>
+</nav>
+<div class="countdown" id="countdown"><p data-date>Every Black Friday</p><strong data-clock></strong></div></div>
 <Inbox />
 </div></section>
-<section class="section"><div class="wrap"><p class="eyebrow">Email provider guides</p><h2>Choose your email provider</h2>
+<section class="section" id="email-providers"><div class="wrap"><p class="eyebrow">Email provider guides</p><h2>Choose your email provider</h2>
 <div class="cards">{providers.map(([slug,name,mark,color]) => <a class="provider card" href={'/' + slug + '/'} style={'--provider:' + color}><b aria-hidden="true">{mark}</b>{name}<span aria-hidden="true">↗</span></a>)}</div>
 </div></section>
 <section class="section light"><div class="wrap"><h2>Unsubscribe, block, or report?</h2>

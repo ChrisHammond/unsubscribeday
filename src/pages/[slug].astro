@@ -28,7 +28,7 @@ const schema = {
 };
 ---
 <Base {title} {description} {schema}>
-<article class="wrap article section">
+<article class="wrap article section" data-pagefind-body>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / <span aria-current="page">Article</span></nav>
 <h1>{title}</h1><p class="lead">{description}</p>
 <p class="muted">Last reviewed <time datetime={reviewed}>{new Date(reviewed + 'T12:00:00Z').toLocaleDateString('en-US', {dateStyle:'long',timeZone:'UTC'})}</time></p>
